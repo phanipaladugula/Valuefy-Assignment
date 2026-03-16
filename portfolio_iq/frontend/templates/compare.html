@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Compare Clients — PortfolioIQ{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+
+  <div class="dash-header">
+    <div class="dash-header-left">
+      <div class="dash-eyebrow">PORTFOLIO INTELLIGENCE</div>
+      <h2 class="dash-client-name">Compare Client Dashboards</h2>
+      <div class="dash-plan-name">Global view of rebalance needs across all clients</div>
+    </div>
+  </div>
+
+  <div class="tab-panel active">
+    <div class="panel-toolbar">
+      <span class="panel-label">Cross-Client Summary</span>
+    </div>
+
+    <div class="table-wrap">
+      <table class="data-table" id="compareTable">
+        <thead>
+          <tr>
+            <th>Client Name</th>
+            <th>Client ID</th>
+            <th>Total Value</th>
+            <th>Equity %</th>
+            <th>To Buy</th>
+            <th>To Sell</th>
+            <th>Cash Needed</th>
+            <th>Active Alerts</th>
+          </tr>
+        </thead>
+        <tbody id="compareTbody">
+          <tr><td colspan="8" class="empty-cell">Loading comparisons…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  async function loadComparison() {
+    try {
+      const res = await fetch("/api/compare");
+      const data = await res.json();
+      const tbody = document.getElementById("compareTbody");
+      tbody.innerHTML = "";
+      
+      data.forEach(c => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong><a href="/client/${c.client_id}" style="color:var(--text-1);text-decoration:none">${c.client_name}</a></strong></td>
+          <td class="mono" style="font-size:11px;color:var(--text-3)">${c.client_id}</td>
+          <td class="mono">₹${c.total_value.toLocaleString(undefined,{maximumFractionDigits:0})}</td>
+          <td class="mono">${c.equity_pct}%</td>
+          <td class="mono" style="color:var(--buy)">₹${c.total_to_buy.toLocaleString(undefined,{maximumFractionDigits:0})}</td>
+          <td class="mono" style="color:var(--sell)">₹${c.total_to_sell.toLocaleString(undefined,{maximumFractionDigits:0})}</td>
+          <td class="mono" style="color:var(--gold)">₹${c.net_cash_needed.toLocaleString(undefined,{maximumFractionDigits:0})}</td>
+          <td>
+            ${(c.portfolio_alerts || []).map(a => `<span class="badge ${a.severity}">${a.rule_id}</span>`).join(" ")}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+      if (data.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="empty-cell">No client data found.</td></tr>';
+      }
+    } catch (e) {
+      document.getElementById("compareTbody").innerHTML = '<tr><td colspan="8" class="empty-cell" style="color:red">Failed to load comparison data.</td></tr>';
+    }
+  }
+
+  loadComparison();
+</script>
+{% endblock %}

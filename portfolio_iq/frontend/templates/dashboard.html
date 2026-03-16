@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}{{ client.client_name }} — PortfolioIQ{% endblock %}
+
+{% block content %}
+<div class="dashboard" data-client="{{ client.client_id }}">
+
+  <!-- ── Page header ── -->
+  <div class="dash-header">
+    <div class="dash-header-left">
+      <div class="dash-eyebrow">CLIENT DASHBOARD</div>
+      <h2 class="dash-client-name">{{ client.client_name }}</h2>
+      <div class="dash-plan-name">Wealth Builder 2025 — Model Portfolio</div>
+    </div>
+    <div class="summary-cards" id="summaryCards">
+      <div class="sum-card neutral">
+        <div class="sum-label">Portfolio value</div>
+        <div class="sum-value" id="sumTotal">—</div>
+      </div>
+      <div class="sum-card buy">
+        <div class="sum-label">Total to buy</div>
+        <div class="sum-value" id="sumBuy">—</div>
+      </div>
+      <div class="sum-card sell">
+        <div class="sum-label">Total to sell</div>
+        <div class="sum-value" id="sumSell">—</div>
+      </div>
+      <div class="sum-card cash">
+        <div class="sum-label">Fresh cash needed</div>
+        <div class="sum-value" id="sumCash">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Tabs ── -->
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="showTab('rebalance', this)">Rebalance</button>
+    <button class="tab-btn"        onclick="showTab('holdings', this)">Holdings</button>
+    <button class="tab-btn"        onclick="showTab('history', this)">History</button>
+    <button class="tab-btn"        onclick="showTab('edit-plan', this)">Edit Plan</button>
+  </div>
+
+  <!-- ── TAB 1: Rebalance ── -->
+  <div id="tab-rebalance" class="tab-panel active">
+
+    <!-- Portfolio-level alerts from rule engine -->
+    <div id="portfolioAlerts"></div>
+
+    <div class="panel-toolbar">
+      <span class="panel-label">Rebalancing recommendations</span>
+      <div style="display:flex;gap:8px">
+        <button class="btn-sm" id="suggestBtn" onclick="loadAISuggest()">✦ AI Suggest</button>
+        <a class="btn-sm" href="/api/client/{{ client.client_id }}/export-pdf" target="_blank">↓ Export PDF</a>
+        <button class="btn-primary" id="saveBtn" onclick="saveRebalance()">Save recommendation</button>
+      </div>
+    </div>
+    <div id="aiSuggestionBox" style="display:none" class="ai-suggestion-box"></div>
+
+    <div class="table-wrap">
+      <table class="data-table" id="rebalanceTable">
+        <thead>
+          <tr>
+            <th>Fund</th>
+            <th>Asset class</th>
+            <th>Current %</th>
+            <th>Target %</th>
+            <th>Drift</th>
+            <th>Action</th>
+            <th>Amount</th>
+            <th>Rules triggered</th>
+          </tr>
+        </thead>
+        <tbody id="rebalanceTbody">
+          <tr><td colspan="8" class="empty-cell">Calculating…</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Donut charts -->
+    <div class="charts-row">
+      <div class="chart-card">
+        <div class="chart-card-title">CURRENT ALLOCATION</div>
+        <canvas id="currentChart" width="200" height="200"></canvas>
+        <div id="currentLegend" class="chart-legend"></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-card-title">TARGET ALLOCATION</div>
+        <canvas id="targetChart" width="200" height="200"></canvas>
+        <div id="targetLegend" class="chart-legend"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TAB 2: Holdings ── -->
+  <div id="tab-holdings" class="tab-panel">
+    <div class="panel-toolbar">
+      <span class="panel-label">Current holdings</span>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Fund ID</th><th>Fund name</th><th>Current value</th><th>In plan?</th>
+          </tr>
+        </thead>
+        <tbody id="holdingsTbody">
+          <tr><td colspan="4" class="empty-cell">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── TAB 3: History ── -->
+  <div id="tab-history" class="tab-panel">
+    <div class="panel-toolbar">
+      <span class="panel-label">Rebalancing history</span>
+    </div>
+    <div id="historyList">
+      <div class="empty-cell">No history yet. Save a recommendation first.</div>
+    </div>
+  </div>
+
+  <!-- ── TAB 4: Edit Plan ── -->
+  <div id="tab-edit-plan" class="tab-panel">
+    <div class="panel-toolbar">
+      <span class="panel-label">Edit model portfolio — Wealth Builder 2025</span>
+    </div>
+    <div class="edit-plan-card">
+      <p class="edit-plan-hint">
+        Adjust the sliders below. All five funds must add up to exactly 100%
+        before you can save.
+      </p>
+      <div id="planSliders"></div>
+      <div class="plan-total-row">
+        <span>Total allocation</span>
+        <span id="planTotalVal" class="plan-total-number">0%</span>
+      </div>
+      <div id="planErrorMsg" class="plan-error"></div>
+      <button class="btn-primary" onclick="savePlan()">Recalculate &amp; save</button>
+    </div>
+  </div>
+
+</div><!-- /dashboard -->
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="/static/js/dashboard.js"></script>
+<script>
+  // Pass server-side values to JavaScript
+  window.CLIENT_ID   = "{{ client.client_id }}";
+  window.CLIENT_NAME = "{{ client.client_name }}";
+  initDashboard();
+</script>
+{% endblock %}

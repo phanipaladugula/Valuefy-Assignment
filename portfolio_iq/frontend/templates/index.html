@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}PortfolioIQ — Select Client{% endblock %}
+
+{% block content %}
+<div class="landing">
+
+  <div class="landing-hero">
+    <div class="hero-eyebrow">WEALTH MANAGEMENT PLATFORM</div>
+    <h1 class="hero-title">Portfolio<br/><em>Intelligence</em></h1>
+    <p class="hero-sub">
+      AI-powered rebalancing with a pluggable JSON rule engine.
+      Select a client to begin.
+    </p>
+  </div>
+
+  <div class="client-card-list">
+    {% for c in clients %}
+    <a href="/client/{{ c.client_id }}" class="client-card">
+      <div class="cc-avatar">{{ c.client_name[0] }}</div>
+      <div class="cc-details">
+        <div class="cc-name">{{ c.client_name }}</div>
+        <div class="cc-id">{{ c.client_id }}</div>
+        <div class="cc-invested">Invested: ₹{{ "{:,.0f}".format(c.total_invested) }}</div>
+      </div>
+      <div class="cc-arrow">→</div>
+    </a>
+    {% endfor %}
+  </div>
+
+  <div class="feature-strip">
+    <div class="feature-item"><span class="fi-icon">◐</span> Drift analysis</div>
+    <div class="feature-item"><span class="fi-icon">⚙</span> JSON rule engine</div>
+    <div class="feature-item"><span class="fi-icon">✦</span> AI advisor</div>
+    <div class="feature-item"><span class="fi-icon">◈</span> Rebalance history</div>
+  </div>
+
+</div>
+{% endblock %}

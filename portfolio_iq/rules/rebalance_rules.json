@@ -1,0 +1,92 @@
+{
+  "version": "1.0",
+  "description": "Pluggable rules for portfolio rebalancing. Edit this file to change thresholds — no code changes needed.",
+  "rules": [
+    {
+      "id": "RULE_001",
+      "name": "Critical underweight",
+      "condition": { "field": "drift_pct", "operator": ">", "value": 10 },
+      "action": "BUY",
+      "severity": "critical",
+      "priority": 1,
+      "message": "Fund is critically underweight — immediate action recommended"
+    },
+    {
+      "id": "RULE_002",
+      "name": "Critical overweight",
+      "condition": { "field": "drift_pct", "operator": "<", "value": -10 },
+      "action": "SELL",
+      "severity": "critical",
+      "priority": 1,
+      "message": "Fund is critically overweight — rebalancing strongly advised"
+    },
+    {
+      "id": "RULE_003",
+      "name": "Moderate underweight",
+      "condition": { "field": "drift_pct", "operator": "between", "value": [5, 10] },
+      "action": "BUY",
+      "severity": "moderate",
+      "priority": 2,
+      "message": "Fund is moderately underweight"
+    },
+    {
+      "id": "RULE_004",
+      "name": "Moderate overweight",
+      "condition": { "field": "drift_pct", "operator": "between", "value": [-10, -5] },
+      "action": "SELL",
+      "severity": "moderate",
+      "priority": 2,
+      "message": "Fund is moderately overweight"
+    },
+    {
+      "id": "RULE_005",
+      "name": "Within tolerance",
+      "condition": { "field": "drift_pct_abs", "operator": "<=", "value": 5 },
+      "action": "HOLD",
+      "severity": "info",
+      "priority": 3,
+      "message": "Fund is within the acceptable drift tolerance of 5%"
+    },
+    {
+      "id": "RULE_006",
+      "name": "Zero holding",
+      "condition": { "field": "current_value", "operator": "==", "value": 0 },
+      "action": "BUY",
+      "severity": "critical",
+      "priority": 1,
+      "message": "No investment yet in this fund — start position recommended"
+    },
+    {
+      "id": "RULE_007",
+      "name": "Not in plan",
+      "condition": { "field": "is_model_fund", "operator": "==", "value": false },
+      "action": "REVIEW",
+      "severity": "warning",
+      "priority": 2,
+      "message": "This fund is outside your advisor's recommended plan — review with advisor"
+    },
+    {
+      "id": "RULE_008",
+      "name": "High equity concentration",
+      "condition": { "field": "portfolio_equity_pct", "operator": ">", "value": 80 },
+      "action": "ALERT",
+      "severity": "warning",
+      "priority": 2,
+      "message": "Portfolio is heavily concentrated in equities — consider diversification"
+    },
+    {
+      "id": "RULE_009",
+      "name": "Large fresh cash needed",
+      "condition": { "field": "cash_needed_pct", "operator": ">", "value": 20 },
+      "action": "ALERT",
+      "severity": "warning",
+      "priority": 2,
+      "message": "Significant fresh capital is required to fully rebalance this portfolio"
+    }
+  ],
+  "thresholds": {
+    "drift_tolerance_pct": 5,
+    "max_equity_pct": 75,
+    "min_debt_pct": 10
+  }
+}

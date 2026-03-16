@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Admin — PortfolioIQ{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+
+  <div class="dash-header">
+    <div class="dash-header-left">
+      <div class="dash-eyebrow">ADMINISTRATION</div>
+      <h2 class="dash-client-name">Add Clients & Holdings</h2>
+      <div class="dash-plan-name">Data Management Dashboard</div>
+    </div>
+  </div>
+
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="showTab('admin-client', this)">Add Client</button>
+    <button class="tab-btn"        onclick="showTab('admin-holding', this)">Add Holding</button>
+  </div>
+
+  <!-- ── TAB 1: Add Client ── -->
+  <div id="tab-admin-client" class="tab-panel active">
+    <div class="panel-toolbar">
+      <span class="panel-label">Create a New Client Profile</span>
+    </div>
+    <div class="edit-plan-card" style="max-width:400px">
+      <div style="margin-bottom: 12px;">
+        <label>Client ID:</label>
+        <input type="text" id="addClientId" placeholder="e.g., C009" class="input-text" style="width:100%">
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label>Client Name:</label>
+        <input type="text" id="addClientName" placeholder="e.g., John Doe" class="input-text" style="width:100%">
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label>Total Invested (₹):</label>
+        <input type="number" id="addTotalInvested" placeholder="1000000" class="input-text" style="width:100%">
+      </div>
+      <button class="btn-primary" onclick="addClient()">Create Client</button>
+    </div>
+  </div>
+
+  <!-- ── TAB 2: Add Holding ── -->
+  <div id="tab-admin-holding" class="tab-panel">
+    <div class="panel-toolbar">
+      <span class="panel-label">Add a Fund Holding to a Client</span>
+    </div>
+    <div class="edit-plan-card" style="max-width:400px">
+      <div style="margin-bottom: 12px;">
+        <label>Client ID:</label>
+        <input type="text" id="addHoldingClientId" placeholder="e.g., C001" class="input-text" style="width:100%">
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label>Fund ID:</label>
+        <input type="text" id="addHoldingFundId" placeholder="e.g., F001" class="input-text" style="width:100%">
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label>Fund Name:</label>
+        <input type="text" id="addHoldingFundName" placeholder="e.g., Nifty 50 Index Fund" class="input-text" style="width:100%">
+      </div>
+      <div style="margin-bottom: 12px;">
+        <label>Current Value (₹):</label>
+        <input type="number" id="addHoldingCurrentValue" placeholder="50000" class="input-text" style="width:100%">
+      </div>
+      <button class="btn-primary" onclick="addHolding()">Add Holding</button>
+    </div>
+  </div>
+
+</div>
+
+<style>
+.input-text { padding: 8px; border-radius: 4px; border: 1px solid var(--border); background: var(--bg-2); color: var(--text-1); }
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function showTab(tabId, btn) {
+    document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+    document.getElementById("tab-" + tabId).classList.add("active");
+    btn.classList.add("active");
+  }
+
+  async function addClient() {
+    const data = {
+      client_id: document.getElementById("addClientId").value,
+      client_name: document.getElementById("addClientName").value,
+      total_invested: parseFloat(document.getElementById("addTotalInvested").value)
+    };
+    try {
+      const res = await fetch("/admin/client/add", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      const json = await res.json();
+      if(json.ok) alert("Client added successfully!");
+      else alert("Error: " + json.error);
+    } catch(e) { alert("Failed to add client."); }
+  }
+
+  async function addHolding() {
+    const data = {
+      client_id: document.getElementById("addHoldingClientId").value,
+      fund_id: document.getElementById("addHoldingFundId").value,
+      fund_name: document.getElementById("addHoldingFundName").value,
+      current_value: parseFloat(document.getElementById("addHoldingCurrentValue").value)
+    };
+    try {
+      const res = await fetch("/admin/holding/add", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+      const json = await res.json();
+      if(json.ok) alert("Holding added successfully!");
+      else alert("Error: " + json.error);
+    } catch(e) { alert("Failed to add holding."); }
+  }
+</script>
+{% endblock %}

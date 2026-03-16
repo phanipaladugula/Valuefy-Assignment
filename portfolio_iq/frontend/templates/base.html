@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>{% block title %}PortfolioIQ{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/main.css"/>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-left">
+    <div class="logo">
+      <div class="logo-mark">IQ</div>
+      <div class="logo-text">PortfolioIQ</div>
+    </div>
+    <div class="topbar-links">
+      <a href="/" class="topbar-link">Clients</a>
+      <a href="/compare" class="topbar-link">Compare</a>
+      <a href="/admin" class="topbar-link">Admin</a>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="advisor-badge">
+      <div class="advisor-dot"></div>
+      Advisor mode
+    </div>
+  </div>
+</header>
+
+<div class="app-shell">
+
+  <!-- ── Sidebar ── -->
+  <nav class="sidebar">
+    <div class="logo">
+      <span class="logo-mark">◈</span>
+      <span class="logo-text">PortfolioIQ</span>
+    </div>
+
+    <div class="nav-section-label">CLIENTS</div>
+    {% for c in clients %}
+    <a href="/client/{{ c.client_id }}"
+       class="nav-client {% if request.path == '/client/' ~ c.client_id %}active{% endif %}">
+      <span class="nav-avatar">{{ c.client_name[0] }}</span>
+      <span class="nav-client-name">{{ c.client_name }}</span>
+    </a>
+    {% endfor %}
+
+    <div class="nav-divider"></div>
+    <div class="nav-section-label">TOOLS</div>
+    <a href="/compare" class="nav-tool-btn {% if request.path == '/compare' %}active{% endif %}">
+      <span class="nav-tool-icon">⊞</span>
+      <span>Compare</span>
+    </a>
+    <a href="/admin" class="nav-tool-btn {% if request.path == '/admin' %}active{% endif %}">
+      <span class="nav-tool-icon">✎</span>
+      <span>Admin</span>
+    </a>
+    <button class="nav-tool-btn" onclick="openRulesViewer()">
+      <span class="nav-tool-icon">⚙</span>
+      <span>Rule Engine</span>
+    </button>
+
+    <div class="sidebar-footer">
+      <span class="powered-by">Powered by Claude AI</span>
+    </div>
+  </nav>
+
+  <!-- ── Main content ── -->
+  <main class="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+</div><!-- /app-shell -->
+
+
+<!-- ── AI Chat Panel ── -->
+<div class="ai-panel" id="aiPanel">
+  <div class="ai-panel-header">
+    <div class="ai-panel-title">
+      <span class="ai-live-dot"></span>
+      AI Portfolio Advisor
+    </div>
+    <button class="ai-panel-close" onclick="toggleAI()">✕</button>
+  </div>
+  <div class="ai-messages" id="aiMessages">
+    <div class="ai-msg assistant">
+      <div class="msg-bubble">
+        Hello! I'm your AI portfolio advisor. Ask me anything about rebalancing,
+        drift, fund strategy, or what any rule means.
+      </div>
+    </div>
+  </div>
+  <div class="ai-input-row">
+    <input
+      type="text"
+      id="aiInput"
+      placeholder="Ask about this portfolio..."
+      onkeydown="if(event.key==='Enter') sendAI()"
+    />
+    <button class="ai-send-btn" onclick="sendAI()">↑</button>
+  </div>
+</div>
+
+<!-- Floating AI button -->
+<button class="ai-fab" id="aiFab" onclick="toggleAI()">
+  <span class="fab-star">✦</span> Ask AI
+</button>
+
+
+<!-- ── Rule Viewer Modal ── -->
+<div class="modal-backdrop" id="rulesModal" onclick="closeModal(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Rule Engine — rebalance_rules.json</h3>
+      <button class="modal-close" onclick="document.getElementById('rulesModal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body" id="rulesBody">Loading…</div>
+  </div>
+</div>
+
+
+<!-- ── Toast notification ── -->
+<div class="toast" id="toast"></div>
+
+
+<script src="/static/js/main.js"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
